@@ -128,18 +128,9 @@ th { background: #f8f9fa; color: #666; font-size: 0.7rem; text-transform: upperc
 
     <!-- Quick import -->
     <div style="margin:8px 0;">
-        <button class="btn btn-blue btn-sm" onclick="toggleImport()">📥 Importa JSON</button>
         <button class="btn btn-orange btn-sm" onclick="toggleSort()">↕ Ordina</button>
-    </div>
-
-    <div id="importBox" class="hidden" style="background:#f8f9fa;padding:10px;border-radius:10px;margin:5px 0;">
-        <label>Incolla JSON o carica file</label>
-        <textarea id="jsonImport" rows="4" placeholder='[{"n":"Nome","a":2018},...]' style="font-family:monospace;font-size:12px;"></textarea>
-        <div class="flex">
-            <input type="file" id="fileInput" accept=".json" style="display:none;" onchange="handleFile(event)">
-            <button class="btn btn-blue btn-sm" onclick="document.getElementById('fileInput').click()">📎 Carica file</button>
-            <button class="btn btn-green btn-sm" onclick="importJson()">Importa</button>
-        </div>
+        <input type="file" id="fileInput" accept=".json" style="display:none;" onchange="handleFile(event)">
+        <button class="btn btn-blue btn-sm" onclick="document.getElementById('fileInput').click()">📥 Carica JSON</button>
     </div>
 
     <div id="sortBox" class="hidden" style="background:#f8f9fa;padding:10px;border-radius:10px;margin:5px 0;">
@@ -177,7 +168,7 @@ th { background: #f8f9fa; color: #666; font-size: 0.7rem; text-transform: upperc
         <p><strong>✨ Crea nuova lista</strong><br>
         Inserisci nome e anno di nascita, aggiungi alla lista. Esporta con "Scarica atleti.json".</p>
         <p><strong>📂 Modifica esistente</strong><br>
-        Importa un JSON esistente (carica file o incolla), modifica righe, riesporta.</p>
+        Carica un file JSON esistente, modifica righe, riesporta.</p>
         <p><strong>Formato:</strong><br>
         <code>{"n":"Nome","a":AAAA}</code><br>
         Compatibile con Registro-presenze-atleti e Convocazioni-atleti.</p>
@@ -215,9 +206,8 @@ function loadExisting() {
     document.getElementById('editorTitle').textContent = '📂 Modifica esistente';
     renderTable();
     show('editorArea');
-    // Auto-open import box
-    document.getElementById('importBox').classList.remove('hidden');
-    document.getElementById('jsonImport').focus();
+    // Auto-open file picker
+    document.getElementById('fileInput').click();
 }
 
 // ---- CRUD ----
@@ -248,39 +238,26 @@ function editAtleta(idx, field, value) {
 }
 
 // ---- IMPORT ----
-function toggleImport() {
-    document.getElementById('importBox').classList.toggle('hidden');
-}
-
 function handleFile(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(e) {
-        document.getElementById('jsonImport').value = e.target.result;
-        importJson();
+        try {
+            const data = JSON.parse(e.target.result);
+            if (!Array.isArray(data)) throw new Error('Non è un array');
+            data.forEach((item, i) => {
+                if (!item.n) throw new Error('Riga ' + (i+1) + ' senza campo "n"');
+                atleti.push({ n: item.n, a: item.a || new Date().getFullYear() });
+            });
+            renderTable();
+            showToast('✅ Importati ' + data.length + ' atleti', 'ok');
+        } catch(err) {
+            showToast('❌ Errore JSON: ' + err.message, 'err');
+        }
     };
     reader.readAsText(file);
     event.target.value = '';
-}
-
-function importJson() {
-    const raw = document.getElementById('jsonImport').value.trim();
-    if (!raw) { showToast('Incolla o carica un JSON', 'err'); return; }
-    try {
-        const data = JSON.parse(raw);
-        if (!Array.isArray(data)) throw new Error('Non è un array');
-        data.forEach((item, i) => {
-            if (!item.n) throw new Error('Riga ' + (i+1) + ' senza campo "n"');
-            atleti.push({ n: item.n, a: item.a || new Date().getFullYear() });
-        });
-        document.getElementById('jsonImport').value = '';
-        document.getElementById('importBox').classList.add('hidden');
-        renderTable();
-        showToast('✅ Importati ' + data.length + ' atleti', 'ok');
-    } catch(e) {
-        showToast('❌ Errore JSON: ' + e.message, 'err');
-    }
 }
 
 // ---- SORT ----
