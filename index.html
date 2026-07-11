@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Atleti Manager</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #50C878; color: white; margin: 0; padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom) 10px;
+}
+h1 { text-align: center; font-size: 1.4rem; margin: 15px 0; }
+.card {
+    background: white; color: #333; padding: 15px; margin: 10px 0;
+    border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+label { font-weight: 700; display: block; margin: 10px 0 5px 0; font-size: 0.85rem; color: #444; }
+input, textarea {
+    width: 100%; padding: 12px; border: 1px solid #ccc;
+    border-radius: 10px; font-size: 16px; background: #fff;
+}
+input:focus, textarea:focus { outline: 2px solid #50C878; outline-offset: -1px; }
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px 20px; border: none; border-radius: 12px;
+    font-weight: 700; font-size: 14px; color: white; width: 100%;
+    margin: 5px 0; text-transform: uppercase; cursor: pointer;
+}
+.btn:active { opacity: 0.7; transform: scale(0.98); }
+.btn-green  { background: #2e7d32; }
+.btn-blue   { background: #007bff; }
+.btn-orange { background: #ff9800; }
+.btn-red    { background: #d32f2f; }
+.btn-gray   { background: #6c757d; }
+.btn-sm { width: auto; padding: 8px 14px; font-size: 12px; display: inline-block; }
+.flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.flex-grow { flex: 1; min-width: 100px; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid #eee; }
+th { background: #f8f9fa; color: #666; font-size: 0.7rem; text-transform: uppercase; }
+.azioni-col { width: 50px; text-align: center; }
+.delete-btn {
+    background: none; border: none; color: #d32f2f; font-size: 1.2rem;
+    cursor: pointer; padding: 4px 8px; border-radius: 6px;
+}
+.delete-btn:active { background: #ffebee; }
+
+#statusMsg {
+    padding: 10px; border-radius: 10px; margin: 10px 0;
+    font-weight: 600; font-size: 0.9rem; display: none;
+}
+.status-ok  { background: #e8f5e9; color: #2e7d32; }
+.status-err { background: #ffebee; color: #d32f2f; }
+
+.hidden { display: none; }
+
+/* Home screen */
+#homeScreen .menu-btn {
+    display: flex; align-items: center; gap: 15px;
+    background: white; color: #333; padding: 18px 15px; margin: 10px 0;
+    border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    cursor: pointer; border: none; width: 100%; font-size: 16px; font-weight: 600;
+}
+#homeScreen .menu-btn:active { background: #f0f0f0; transform: scale(0.98); }
+.menu-icon { font-size: 1.8rem; width: 40px; text-align: center; }
+
+/* Editor */
+#editorArea .atleta-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+#editorArea .atleta-row input { flex: 1; margin: 0; }
+#editorArea .atleta-row .delete-btn { margin: 0; }
+
+/* Sort controls */
+.sort-bar { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.sort-bar .btn { width: auto; flex: 1; min-width: 80px; padding: 8px 10px; font-size: 11px; }
+
+.toast {
+    position: fixed; bottom: 20px; left: 10px; right: 10px;
+    background: #333; color: white; padding: 14px; border-radius: 12px;
+    text-align: center; font-weight: 600; font-size: 14px;
+    opacity: 0; transition: opacity 0.3s; z-index: 9999; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<h1>🏀 Atleti Manager</h1>
+<div id="statusMsg"></div>
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="card">
+    <button class="menu-btn" onclick="startNew()">
+      <span class="menu-icon">✨</span> Crea nuova lista
+    </button>
+    <button class="menu-btn" onclick="loadExisting()">
+      <span class="menu-icon">📂</span> Modifica esistente
+    </button>
+    <button class="menu-btn" onclick="showHelp()">
+      <span class="menu-icon">❓</span> Come funziona
+    </button>
+</div>
+
+<!-- EDITOR AREA -->
+<div id="editorArea" class="card hidden">
+    <div class="flex" style="justify-content:space-between;">
+        <h2 style="margin:0;font-size:1.1rem;" id="editorTitle">Nuova lista</h2>
+        <button class="btn btn-gray btn-sm" onclick="backHome()">← Home</button>
+    </div>
+
+    <!-- Add form -->
+    <div style="background:#f8f9fa;padding:12px;border-radius:10px;margin:10px 0;">
+        <div class="flex">
+            <div class="flex-grow">
+                <label style="margin:0 0 3px 0;">Nome e Cognome</label>
+                <input id="inputNome" placeholder="es. Rossi Marco" onkeydown="if(event.key==='Enter')addAtleta()">
+            </div>
+            <div style="width:80px;">
+                <label style="margin:0 0 3px 0;">Anno</label>
+                <input id="inputAnno" placeholder="2018" inputmode="numeric" onkeydown="if(event.key==='Enter')addAtleta()">
+            </div>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="addAtleta()" style="margin-top:8px;">+ Aggiungi</button>
+    </div>
+
+    <!-- Quick import -->
+    <div style="margin:8px 0;">
+        <button class="btn btn-blue btn-sm" onclick="toggleImport()">📥 Importa JSON</button>
+        <button class="btn btn-orange btn-sm" onclick="toggleSort()">↕ Ordina</button>
+    </div>
+
+    <div id="importBox" class="hidden" style="background:#f8f9fa;padding:10px;border-radius:10px;margin:5px 0;">
+        <label>Incolla JSON o carica file</label>
+        <textarea id="jsonImport" rows="4" placeholder='[{"n":"Nome","a":2018},...]' style="font-family:monospace;font-size:12px;"></textarea>
+        <div class="flex">
+            <input type="file" id="fileInput" accept=".json" style="display:none;" onchange="handleFile(event)">
+            <button class="btn btn-blue btn-sm" onclick="document.getElementById('fileInput').click()">📎 Carica file</button>
+            <button class="btn btn-green btn-sm" onclick="importJson()">Importa</button>
+        </div>
+    </div>
+
+    <div id="sortBox" class="hidden" style="background:#f8f9fa;padding:10px;border-radius:10px;margin:5px 0;">
+        <label>Ordina per:</label>
+        <div class="sort-bar">
+            <button class="btn btn-gray btn-sm" onclick="sortList('nome')">Nome ↑</button>
+            <button class="btn btn-gray btn-sm" onclick="sortList('nome-desc')">Nome ↓</button>
+            <button class="btn btn-gray btn-sm" onclick="sortList('anno')">Anno ↑</button>
+            <button class="btn btn-gray btn-sm" onclick="sortList('anno-desc')">Anno ↓</button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div id="tableContainer" style="overflow-x:auto;"></div>
+
+    <div id="emptyState" style="text-align:center;padding:30px 0;color:#999;">
+        Nessun atleta. Aggiungi usando il form sopra.
+    </div>
+
+    <!-- Export buttons -->
+    <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px;">
+        <label>Totale: <span id="atletaCount">0</span> atleti</label>
+        <button class="btn btn-green" onclick="exportJson()">💾 Scarica atleti.json</button>
+    </div>
+</div>
+
+<!-- HELP -->
+<div id="helpScreen" class="card hidden">
+    <div class="flex" style="justify-content:space-between;">
+        <h2 style="margin:0;font-size:1.1rem;">❓ Come funziona</h2>
+        <button class="btn btn-gray btn-sm" onclick="backHome()">← Home</button>
+    </div>
+    <div style="font-size:14px;line-height:1.6;">
+        <p><strong>🏀 Atleti Manager</strong> crea il file <code>atleti.json</code> per le app Minibasket.</p>
+        <p><strong>✨ Crea nuova lista</strong><br>
+        Inserisci nome e anno di nascita, aggiungi alla lista. Esporta con "Scarica atleti.json".</p>
+        <p><strong>📂 Modifica esistente</strong><br>
+        Importa un JSON esistente (carica file o incolla), modifica righe, riesporta.</p>
+        <p><strong>Formato:</strong><br>
+        <code>{"n":"Nome","a":AAAA}</code><br>
+        Compatibile con Registro-presenze-atleti e Convocazioni-atleti.</p>
+        <p><strong>📱 Suggerimento:</strong><br>
+        Salva la pagina come bookmark per usarla offline.</p>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ---- STATE ----
+let atleti = [];
+
+// ---- NAVIGATION ----
+function show(id) {
+    ['homeScreen','editorArea','helpScreen'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+    });
+}
+function backHome() { show('homeScreen'); atleti = []; }
+function showHelp() { show('helpScreen'); }
+
+function startNew() {
+    atleti = [];
+    document.getElementById('editorTitle').textContent = '✨ Nuova lista';
+    renderTable();
+    show('editorArea');
+    document.getElementById('inputNome').focus();
+}
+
+function loadExisting() {
+    atleti = [];
+    document.getElementById('editorTitle').textContent = '📂 Modifica esistente';
+    renderTable();
+    show('editorArea');
+    // Auto-open import box
+    document.getElementById('importBox').classList.remove('hidden');
+    document.getElementById('jsonImport').focus();
+}
+
+// ---- CRUD ----
+function addAtleta() {
+    const nome = document.getElementById('inputNome').value.trim();
+    const annoRaw = document.getElementById('inputAnno').value.trim();
+    if (!nome) { showToast('Inserisci nome e cognome', 'err'); return; }
+    const anno = annoRaw ? parseInt(annoRaw) : new Date().getFullYear();
+    if (isNaN(anno)) { showToast('Anno non valido', 'err'); return; }
+    atleti.push({ n: nome, a: anno });
+    document.getElementById('inputNome').value = '';
+    document.getElementById('inputAnno').value = '';
+    renderTable();
+    document.getElementById('inputNome').focus();
+    showToast('✅ ' + nome + ' aggiunto', 'ok');
+}
+
+function deleteAtleta(idx) {
+    const nome = atleti[idx].n;
+    atleti.splice(idx, 1);
+    renderTable();
+    showToast('🗑 ' + nome + ' rimosso', 'ok');
+}
+
+function editAtleta(idx, field, value) {
+    if (field === 'n') atleti[idx].n = value;
+    else if (field === 'a') atleti[idx].a = parseInt(value) || 0;
+}
+
+// ---- IMPORT ----
+function toggleImport() {
+    document.getElementById('importBox').classList.toggle('hidden');
+}
+
+function handleFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('jsonImport').value = e.target.result;
+        importJson();
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+function importJson() {
+    const raw = document.getElementById('jsonImport').value.trim();
+    if (!raw) { showToast('Incolla o carica un JSON', 'err'); return; }
+    try {
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data)) throw new Error('Non è un array');
+        data.forEach((item, i) => {
+            if (!item.n) throw new Error('Riga ' + (i+1) + ' senza campo "n"');
+            atleti.push({ n: item.n, a: item.a || new Date().getFullYear() });
+        });
+        document.getElementById('jsonImport').value = '';
+        document.getElementById('importBox').classList.add('hidden');
+        renderTable();
+        showToast('✅ Importati ' + data.length + ' atleti', 'ok');
+    } catch(e) {
+        showToast('❌ Errore JSON: ' + e.message, 'err');
+    }
+}
+
+// ---- SORT ----
+function toggleSort() {
+    document.getElementById('sortBox').classList.toggle('hidden');
+}
+
+function sortList(mode) {
+    if (mode === 'nome') atleti.sort((a,b) => a.n.localeCompare(b.n));
+    else if (mode === 'nome-desc') atleti.sort((a,b) => b.n.localeCompare(a.n));
+    else if (mode === 'anno') atleti.sort((a,b) => a.a - b.a);
+    else if (mode === 'anno-desc') atleti.sort((a,b) => b.a - a.a);
+    document.getElementById('sortBox').classList.add('hidden');
+    renderTable();
+}
+
+// ---- RENDER TABLE ----
+function renderTable() {
+    const container = document.getElementById('tableContainer');
+    const count = document.getElementById('atletaCount');
+    const empty = document.getElementById('emptyState');
+    count.textContent = atleti.length;
+
+    if (atleti.length === 0) {
+        container.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+
+    // Inline editable rows
+    let html = `<table>
+        <thead><tr>
+            <th>#</th>
+            <th>Nome e Cognome</th>
+            <th>Anno</th>
+            <th class="azioni-col"></th>
+        </tr></thead><tbody>`;
+
+    atleti.forEach((a, i) => {
+        html += `<tr>
+            <td style="color:#999;font-size:12px;">${i+1}</td>
+            <td>
+                <input type="text" value="${escHtml(a.n)}"
+                    onchange="editAtleta(${i},'n',this.value)"
+                    style="width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+            </td>
+            <td>
+                <input type="text" value="${a.a}"
+                    onchange="editAtleta(${i},'a',this.value)"
+                    inputmode="numeric"
+                    style="width:70px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+            </td>
+            <td class="azioni-col">
+                <button class="delete-btn" onclick="deleteAtleta(${i})">✕</button>
+            </td>
+        </tr>`;
+    });
+
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+}
+
+// ---- EXPORT ----
+function exportJson() {
+    if (atleti.length === 0) { showToast('❌ Lista vuota', 'err'); return; }
+    // Strip any extra fields, keep only n and a
+    const clean = atleti.map(a => ({ n: a.n, a: a.a }));
+    const json = JSON.stringify(clean, null, 2);
+    downloadFile(json, 'atleti.json', 'application/json');
+    showToast('✅ atleti.json scaricato (' + clean.length + ' atleti)', 'ok');
+}
+
+function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// ---- TOAST ----
+function showToast(msg, type) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.background = type === 'err' ? '#d32f2f' : '#333';
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ---- HELPERS ----
+function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
