@@ -1,360 +1,1206 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Atleti Manager</title>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Elenco Atleti — Valdipari Pallacanestro 2026-2027</title>
 <style>
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #50C878; color: white; margin: 0; padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom) 10px;
-}
-h1 { text-align: center; font-size: 1.4rem; margin: 15px 0; }
-.card {
-    background: white; color: #333; padding: 15px; margin: 10px 0;
-    border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-label { font-weight: 700; display: block; margin: 10px 0 5px 0; font-size: 0.85rem; color: #444; }
-input, textarea {
-    width: 100%; padding: 12px; border: 1px solid #ccc;
-    border-radius: 10px; font-size: 16px; background: #fff;
-}
-input:focus, textarea:focus { outline: 2px solid #50C878; outline-offset: -1px; }
-.btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 12px 20px; border: none; border-radius: 12px;
-    font-weight: 700; font-size: 14px; color: white; width: 100%;
-    margin: 5px 0; text-transform: uppercase; cursor: pointer;
-}
-.btn:active { opacity: 0.7; transform: scale(0.98); }
-.btn-green  { background: #2e7d32; }
-.btn-blue   { background: #007bff; }
-.btn-orange { background: #ff9800; }
-.btn-red    { background: #d32f2f; }
-.btn-gray   { background: #6c757d; }
-.btn-sm { width: auto; padding: 8px 14px; font-size: 12px; display: inline-block; }
-.flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.flex-grow { flex: 1; min-width: 100px; }
+  :root {
+    --bg: #e8f5e9;
+    --card: #ffffff;
+    --card2: #c8e6c9;
+    --accent: #009688;
+    --accent2: #009688;
+    --green: #2ECC71;
+    --white: #ffffff;
+    --text: #1b1b1b;
+    --text2: #555555;
+    --border: #a5d6a7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 2.2rem; margin-bottom: 4px; text-align: center; color: var(--text); text-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+  .subtitle { text-align: center; color: var(--text2); font-size: 0.95rem; margin-bottom: 20px; }
+  .logo-top {
+    position: absolute; top: 16px; right: 24px;
+    width: 110px; height: 110px; border-radius: 50%;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+  }
+  body { position: relative; }
+  h1 { padding: 0 130px; }
+  h1 .sub { font-size: 1.1rem; color: var(--accent); font-weight: 400; display: block; margin-top: 6px; }
 
-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid #eee; }
-th { background: #f8f9fa; color: #666; font-size: 0.7rem; text-transform: uppercase; }
-.azioni-col { width: 50px; text-align: center; }
-.delete-btn {
-    background: none; border: none; color: #d32f2f; font-size: 1.2rem;
-    cursor: pointer; padding: 4px 8px; border-radius: 6px;
-}
-.delete-btn:active { background: #ffebee; }
+  .stats-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 16px 0 24px;
+  }
+  .summary {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat {
+    background: var(--card);
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    padding: 14px 22px;
+    text-align: center;
+    min-width: 110px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: transform 0.15s ease;
+  }
+  .stat:hover { transform: translateY(-2px); }
+  .stat .num { font-size: 2.2rem; font-weight: 700; color: var(--green); }
+  .stat .lbl { font-size: 1rem; color: var(--text); font-weight: 700; }
+  .stat .sub { font-size: 0.7rem; color: var(--text2); margin-top: 2px; }
+  .stat-pair { display: flex; flex-direction: column; gap: 4px; min-width: 100px; }
+  .stat-pair .stat { font-size: 0.8rem; padding: 10px 14px; }
 
-#statusMsg {
-    padding: 10px; border-radius: 10px; margin: 10px 0;
-    font-weight: 600; font-size: 0.9rem; display: none;
-}
-.status-ok  { background: #e8f5e9; color: #2e7d32; }
-.status-err { background: #ffebee; color: #d32f2f; }
+  .data-header { grid-column: 1 / -1; text-align: center; margin-bottom: 4px; width: 100%; }
+  .data-title { font-weight: 700; color: var(--accent); font-size: 1.05rem; }
+  .data-hint { font-size: 0.75rem; color: var(--text2); margin-left: 8px; }
+  .data-ok { border-color: var(--green); background: rgba(46,204,113,0.1); }
+  .data-missing { border-color: #ff9800; background: rgba(255,152,0,0.1); }
+  .data-ok .num { color: var(--green); }
+  .data-missing .num { color: #ff9800; }
 
-.hidden { display: none; }
+  .filters {
+    background: linear-gradient(135deg, var(--card), var(--card2));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .filters .frow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: end;
+  }
+  .filters .frow > div {
+    background: rgba(255,255,255,0.6);
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .filters label {
+    font-size: 0.85rem;
+    color: var(--text2);
+    margin-bottom: 6px;
+    display: block;
+    font-weight: 600;
+  }
+  .filters input[type="text"], .filters select {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    width: 100%;
+  }
+  .filters input[type="checkbox"] {
+    transform: scale(1.3);
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+  .btn-clear {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: 700;
+    box-shadow: 0 3px 8px rgba(0,150,136,0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-clear:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0,150,136,0.4); }
+  .accordion-card { background: rgba(255,255,255,0.7); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .accordion-header { padding: 12px 16px; cursor: pointer; font-weight: 700; color: var(--accent); display: flex; justify-content: space-between; align-items: center; background: var(--card2); }
+  .accordion-header:hover { background: var(--accent); color: var(--bg); }
+  .accordion-body { padding: 12px 16px; display: none; }
+  .accordion-card.open .accordion-body { display: block; }
+  .accordion-card.open .acc-icon { transform: rotate(180deg); }
+  .acc-icon { transition: transform 0.2s ease; display: inline-block; }
+  .filters .frow {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .filters label {
+    font-size: 0.8rem;
+    color: var(--text2);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .filters input[type="text"], .filters select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .filters input[type="text"] { width: 220px; }
+  .filters select:focus, .filters input[type="text"]:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
 
-/* Home screen */
-#homeScreen .menu-btn {
-    display: flex; align-items: center; gap: 15px;
-    background: white; color: #333; padding: 18px 15px; margin: 10px 0;
-    border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    cursor: pointer; border: none; width: 100%; font-size: 16px; font-weight: 600;
-}
-#homeScreen .menu-btn:active { background: #f0f0f0; transform: scale(0.98); }
-.menu-icon { font-size: 1.8rem; width: 40px; text-align: center; }
 
-/* Editor */
-#editorArea .atleta-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-#editorArea .atleta-row input { flex: 1; margin: 0; }
-#editorArea .atleta-row .delete-btn { margin: 0; }
+  .btn-clear:hover { background: #00796b; }
 
-/* Sort controls */
-.sort-bar { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
-.sort-bar .btn { width: auto; flex: 1; min-width: 80px; padding: 8px 10px; font-size: 11px; }
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th {
+    background: var(--card2);
+    color: var(--text2);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+  tr:hover td { background: var(--card2); }
+  thead th { box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+  #tableBody tr { cursor: pointer; }
+  .filter-row td { background: var(--bg) !important; border-bottom: 1px solid var(--border) !important; padding: 3px 4px; overflow: visible; }
+  .filter-row input, .filter-row select { width: 100%; box-sizing: border-box; padding: 4px 5px; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); }
+  .filter-row input:focus, .filter-row select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  #tableBody tr.selezionata td { background: #fff3cd !important; box-shadow: inset 0 1px 0 #ff9800, inset 0 -1px 0 #ff9800; }
+  #tableBody tr.selezionata td:first-child { box-shadow: inset 3px 0 0 #ff9800, inset 0 1px 0 #ff9800, inset 0 -1px 0 #ff9800; }
 
-.toast {
-    position: fixed; bottom: 20px; left: 10px; right: 10px;
-    background: #333; color: white; padding: 14px; border-radius: 12px;
-    text-align: center; font-weight: 600; font-size: 14px;
-    opacity: 0; transition: opacity 0.3s; z-index: 9999; pointer-events: none;
-}
-.toast.show { opacity: 1; }
+  .group-aquilotti { color: var(--accent2); font-weight: 600; }
+  .group-pulcini  { color: #0288d1; font-weight: 600; }
+  .group-scoiattoli { color: #7b1fa2; font-weight: 600; }
+  .group-verifica   { color: #e74c3c; font-weight: 600; }
+
+  .tao-cell, .doc-cell { text-align: center; padding: 6px 8px; }
+  .tao-cell input, .doc-cell input { transform: scale(1.2); cursor: pointer; accent-color: var(--green); }
+  .tao-sub-cell { text-align: center; padding: 4px 4px; }
+  .tao-sub-cell input { transform: scale(1.3); cursor: pointer; accent-color: var(--green); }
+  th.tao-sub span { font-size: 0.72rem; }
+  .counts { font-size: 0.75rem; color: var(--text2); margin-top: 14px; }
+  .empty { text-align: center; padding: 30px; color: var(--text2); }
+  .maglia { text-align: center; font-weight: 700; }
+  .anno-cell { text-align: center; }
+
+  th.sortable { cursor: pointer; user-select: none; position: relative; }
+  th.sortable:hover { background: var(--accent); color: var(--bg); }
+  .sort-btn { background: none; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 0.7rem; padding: 2px 6px; color: var(--text2); margin-left: 4px; }
+  .sort-btn:hover { background: var(--accent); color: var(--bg); }
+  .sort-icon { font-size: 0.7rem; margin-left: 4px; color: var(--text2); }
+  .sort-icon.asc::after { content: ' ▲'; }
+  .sort-icon.desc::after { content: ' ▼'; }
+
+  .main-layout { display: flex; gap: 16px; align-items: flex-start; }
+  .content { flex: 1; min-width: 0; }
+
+  .toolbar {
+    flex: 0 0 200px;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 10px; background: var(--card);
+    border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    border: 2px solid var(--green);
+  }
+  .toolbar .btn-action {
+    width: 100%; padding: 12px 8px; font-size: 0.9rem;
+    border-radius: 8px; border: none; font-weight: 700; text-transform: uppercase;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-add    { background: #ff9800; color: white; }
+  .btn-save   { background: #2e7d32; color: white; }
+  .btn-json   { background: #3498db; color: white; }
+  .btn-load   { background: #007bff; color: white; }
+  .btn-pdf    { background: #9b59b6; color: white; }
+  .btn-mod    { background: #ff9800; color: white; }
+  .btn-rem    { background: #d32f2f; color: white; }
+  .btn-clear2 { background: #607d8b; color: white; }
+  .btn-action:hover { opacity: 0.85; }
+  .btn-action:disabled { opacity: 0.35; cursor: not-allowed; }
+  .toolbar .btn-action input[type="file"] { display: none; }
+
+  #backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 999; cursor: pointer;
+  }
+  #backdrop.aperto { display: block; }
+
+  .crud-panel {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: var(--card); border: 2px solid var(--green);
+    border-radius: 12px; padding: 20px;
+    display: none; z-index: 1000; width: 90%; max-width: 550px; max-height: 85vh;
+    overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .crud-panel.aperto { display: block; }
+  .crud-panel .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .crud-panel .row > * { flex: 1; min-width: 140px; }
+  .crud-panel label { font-size: 0.75rem; color: var(--text2); text-transform: uppercase; display: block; margin-bottom: 3px; font-weight: 600; }
+  .crud-panel select, .crud-panel input {
+    width: 100%; padding: 8px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); color: var(--text); font-size: 0.9rem;
+  }
+  .crud-panel textarea {
+    width: 100%; padding: 8px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); color: var(--text);
+    font-size: 0.85rem; font-family: inherit; resize: vertical; min-height: 60px;
+  }
+  .crud-panel .btns { display: flex; gap: 8px; margin-top: 15px; }
+  .crud-panel .btns .btn-action { flex: 1; }
+
+  .resizer {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2;
+  }
+  .resizer:hover { background: rgba(46,204,113,0.3); }
+
+  @media(max-width: 800px){
+    .main-layout { flex-direction: column-reverse; }
+    .toolbar { flex: none; width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ===== Aggiunte: colonne ridimensionabili, toast, responsive ===== */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: auto; }
+  th { position: relative; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  td { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .resizer { touch-action: none; }
+  .resizer::after { content: ''; position: absolute; right: 2px; top: 25%; bottom: 25%; width: 1px; background: var(--border); }
+  @media (pointer: coarse) { .resizer { width: 16px; } }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #1b1b1b; color: #fff; padding: 10px 18px; border-radius: 8px;
+    z-index: 2000; opacity: 0; pointer-events: none; transition: opacity .25s; font-size: .9rem;
+  }
+  #toast.on { opacity: 1; }
+  .toolbar { position: sticky; top: 16px; }
+  @media (max-width: 800px) {
+    body { padding: 12px; }
+    h1 { font-size: 1.5rem; padding: 0 74px; }
+    .logo-top { width: 62px; height: 62px; top: 10px; right: 12px; }
+    .toolbar { position: static; }
+    .stat { min-width: 90px; padding: 8px 12px; }
+    .stat .num { font-size: 1.6rem; }
+    .stat-pair { flex: 1 1 90px; }
+    .filters { padding: 14px; }
+    .filters input[type="text"] { width: 100%; }
+    .filters .frow > div { min-width: 120px; }
+  }
+  @media (max-width: 480px) {
+    .toolbar { grid-template-columns: 1fr; }
+    .crud-panel .row > * { min-width: 100%; }
+  }
 </style>
 </head>
 <body>
 
-<h1>🏀 Atleti Manager</h1>
-<div id="statusMsg"></div>
+<img class="logo-top" alt="Basket Vittoria Val d'Ippari" src="data:image/webp;base64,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"/>
 
-<!-- HOME SCREEN -->
-<div id="homeScreen" class="card">
-    <button class="menu-btn" onclick="startNew()">
-      <span class="menu-icon">✨</span> Crea nuova lista
-    </button>
-    <button class="menu-btn" onclick="loadExisting()">
-      <span class="menu-icon">📂</span> Modifica esistente
-    </button>
-    <button class="menu-btn" onclick="showHelp()">
-      <span class="menu-icon">❓</span> Come funziona
-    </button>
+<h1>Elenco Atleti <span class="sub">Valdipari Pallacanestro — Stagione 2026-2027 | Ordinato per anno di nascita, poi per nome</span></h1>
+
+<div class="stats-container">
+  <!-- Riga 1: Conteggi gruppi -->
+  <div class="summary">
+    <div class="data-header"><span class="data-title">📊 Conteggi per gruppo</span></div>
+    <div class="stat"><div class="num" id="totaleNum">0</div><div class="lbl">Totale</div></div>
+    <div class="stat"><div class="num" id="aquilottiNum">23</div><div class="lbl">Aquilotti</div></div>
+    <div class="stat"><div class="num" id="scoiattoliNum">17</div><div class="lbl">Scoiattoli</div></div>
+    <div class="stat"><div class="num" id="pulciniNum">15</div><div class="lbl">Pulcini</div></div>
+    <div class="stat"><div class="num" id="verificaNum">12</div><div class="lbl">Verifica</div></div>
+  </div>
+
+  <!-- Riga 2: Completezza dati allineata -->
+  <div class="summary" id="dataSummary">
+    <div class="data-header">
+      <span class="data-title">📋 Completezza dati</span>
+      <span class="data-hint">✓ caricati · ✗ mancanti</span>
+    </div>
+    <div class="stat-pair">
+      <div class="stat data-ok"><div class="num" id="annoOk">50</div><div class="lbl">Anno ✓</div><div class="sub">caricati</div></div>
+      <div class="stat data-missing"><div class="num" id="annoMissing">17</div><div class="lbl">Anno ✗</div><div class="sub">mancanti</div></div>
+    </div>
+    <div class="stat-pair">
+      <div class="stat data-ok"><div class="num" id="cognomeOk">0</div><div class="lbl">Cognome ✓</div><div class="sub">caricati</div></div>
+      <div class="stat data-missing"><div class="num" id="cognomeMissing">0</div><div class="lbl">Cognome ✗</div><div class="sub">mancanti</div></div>
+    </div>
+    <div class="stat-pair">
+      <div class="stat data-ok"><div class="num" id="cfOk">38</div><div class="lbl">CF ✸</div><div class="sub">caricati</div></div>
+      <div class="stat data-missing"><div class="num" id="cfMissing">29</div><div class="lbl">CF ✸</div><div class="sub">mancanti</div></div>
+    </div>
+    <div class="stat-pair">
+      <div class="stat data-ok"><div class="num" id="magliaOk">22</div><div class="lbl">Maglia ✓</div><div class="sub">caricati</div></div>
+      <div class="stat data-missing"><div class="num" id="magliaMissing">45</div><div class="lbl">Maglia ✗</div><div class="sub">mancanti</div></div>
+    </div>
+    <div class="stat-pair">
+      <div class="stat data-ok"><div class="num" id="docOk">0</div><div class="lbl">Doc ✓</div><div class="sub">caricati</div></div>
+      <div class="stat data-missing"><div class="num" id="docMissing">0</div><div class="lbl">Doc ✗</div><div class="sub">mancanti</div></div>
+    </div>
+    <div class="stat-pair">
+      <div class="stat data-ok"><div class="num" id="tessOk">0</div><div class="lbl">Tess ✓</div><div class="sub">caricati</div></div>
+      <div class="stat data-missing"><div class="num" id="tessMissing">0</div><div class="lbl">Tess ✗</div><div class="sub">mancanti</div></div>
+    </div>
+  </div>
 </div>
 
-<!-- EDITOR AREA -->
-<div id="editorArea" class="card hidden">
-    <div class="flex" style="justify-content:space-between;">
-        <h2 style="margin:0;font-size:1.1rem;" id="editorTitle">Nuova lista</h2>
-        <button class="btn btn-gray btn-sm" onclick="backHome()">← Home</button>
+<div class="filters">
+  <div class="frow">
+    <div style="display:flex; align-items:flex-end;">
+      <button class="btn-clear" onclick="clearFilters()">Reset filtri</button>
+      <button class="btn-clear" onclick="resetColonne()" style="margin-left:8px">Reset colonne</button>
     </div>
+  </div>
 
-    <!-- Add form -->
-    <div style="background:#f8f9fa;padding:12px;border-radius:10px;margin:10px 0;">
-        <div class="flex">
-            <div class="flex-grow">
-                <label style="margin:0 0 3px 0;">Nome e Cognome</label>
-                <input id="inputNome" placeholder="es. Rossi Marco" onkeydown="if(event.key==='Enter')addAtleta()">
-            </div>
-            <div style="width:80px;">
-                <label style="margin:0 0 3px 0;">Anno</label>
-                <input id="inputAnno" placeholder="2018" inputmode="numeric" onkeydown="if(event.key==='Enter')addAtleta()">
-            </div>
-        </div>
-        <button class="btn btn-green btn-sm" onclick="addAtleta()" style="margin-top:8px;">+ Aggiungi</button>
-    </div>
-
-    <!-- Quick import -->
-    <div style="margin:8px 0;">
-        <button class="btn btn-orange btn-sm" onclick="toggleSort()">↕ Ordina</button>
-        <input type="file" id="fileInput" accept=".json" style="display:none;" onchange="handleFile(event)">
-        <button class="btn btn-blue btn-sm" onclick="document.getElementById('fileInput').click()">📥 Carica JSON</button>
-    </div>
-
-    <div id="sortBox" class="hidden" style="background:#f8f9fa;padding:10px;border-radius:10px;margin:5px 0;">
-        <label>Ordina per:</label>
-        <div class="sort-bar">
-            <button class="btn btn-gray btn-sm" onclick="sortList('nome')">Nome ↑</button>
-            <button class="btn btn-gray btn-sm" onclick="sortList('nome-desc')">Nome ↓</button>
-            <button class="btn btn-gray btn-sm" onclick="sortList('anno')">Anno ↑</button>
-            <button class="btn btn-gray btn-sm" onclick="sortList('anno-desc')">Anno ↓</button>
-        </div>
-    </div>
-
-    <!-- Table -->
-    <div id="tableContainer" style="overflow-x:auto;"></div>
-
-    <div id="emptyState" style="text-align:center;padding:30px 0;color:#999;">
-        Nessun atleta. Aggiungi usando il form sopra.
-    </div>
-
-    <!-- Export buttons -->
-    <div style="margin-top:15px;border-top:1px solid #eee;padding-top:15px;">
-        <label>Totale: <span id="atletaCount">0</span> atleti</label>
-        <button class="btn btn-green" onclick="exportJson()">💾 Scarica atleti.json</button>
-    </div>
+  <div class="counts" id="countInfo">0 di 0 atleti mostrati</div>
+  <div class="counts" id="docCounts"><span id="ciCount"></span> · <span id="tsCount"></span></div>
 </div>
 
-<!-- HELP -->
-<div id="helpScreen" class="card hidden">
-    <div class="flex" style="justify-content:space-between;">
-        <h2 style="margin:0;font-size:1.1rem;">❓ Come funziona</h2>
-        <button class="btn btn-gray btn-sm" onclick="backHome()">← Home</button>
+<div class="main-layout">
+  <div class="content">
+    <div class="table-wrap">
+      <table id="atletiTable">
+        <colgroup id="colgroup"></colgroup>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th class="sortable" data-key="gruppo" onclick="sortTable('gruppo')">Gruppo<span class="sort-icon"></span></th>
+            <th class="sortable" data-key="cognome" onclick="sortTable('cognome')">Cognome<span class="sort-icon"></span></th>
+            <th class="sortable" data-key="nome" onclick="sortTable('nome')">Nome<span class="sort-icon"></span></th>
+            <th class="sortable" data-key="anno" onclick="sortTable('anno')">Anno<span class="sort-icon"></span></th>
+            <th class="sortable" data-key="cf" onclick="sortTable('cf')">Codice Fiscale<span class="sort-icon"></span></th>
+            <th class="sortable" data-key="maglia" onclick="sortTable('maglia')">Maglia<span class="sort-icon"></span></th>
+            <th class="sortable" data-key="note" onclick="sortTable('note')">Note<span class="sort-icon"></span></th>
+            <th class="doc-header"><input id="ciHeader" onchange="toggleCi()" type="checkbox"/><span> 📄 CI</span></th>
+            <th class="doc-header"><input id="tsHeader" onchange="toggleTs()" type="checkbox"/><span> 🩺 TS</span></th>
+            <th class="doc-header"><input id="tessHeader" onchange="toggleTess()" type="checkbox"/><span> 📋 Tesserato</span></th>
+          </tr>
+          <tr class="filter-row">
+            <td></td>
+            <td><select id="fGruppo" onchange="setFiltro('gruppo',this.value)"><option value="">Tutti</option></select></td>
+            <td><input type="text" id="fCognome" placeholder="Filtra…" oninput="setFiltro('cognome',this.value)"/></td>
+            <td><input type="text" id="fNome" placeholder="Filtra…" oninput="setFiltro('nome',this.value)"/></td>
+            <td><select id="fAnno" onchange="setFiltro('anno',this.value)"><option value="">Tutti</option></select></td>
+            <td><input type="text" id="fCf" placeholder="Filtra…" oninput="setFiltro('cf',this.value)"/></td>
+            <td><input type="text" id="fMaglia" placeholder="Filtra…" oninput="setFiltro('maglia',this.value)"/></td>
+            <td><input type="text" id="fNote" placeholder="Filtra…" oninput="setFiltro('note',this.value)"/></td>
+            <td><select id="fCi" onchange="setFiltro('ci',this.value)"><option value="">Tutti</option><option value="si">✓</option><option value="no">✗</option></select></td>
+            <td><select id="fTs" onchange="setFiltro('ts',this.value)"><option value="">Tutti</option><option value="si">✓</option><option value="no">✗</option></select></td>
+            <td><select id="fTess" onchange="setFiltro('tess',this.value)"><option value="">Tutti</option><option value="si">✓</option><option value="no">✗</option></select></td>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
     </div>
-    <div style="font-size:14px;line-height:1.6;">
-        <p><strong>🏀 Atleti Manager</strong> crea il file <code>atleti.json</code> per le app Minibasket.</p>
-        <p><strong>✨ Crea nuova lista</strong><br>
-        Inserisci nome e anno di nascita, aggiungi alla lista. Esporta con "Scarica atleti.json".</p>
-        <p><strong>📂 Modifica esistente</strong><br>
-        Carica un file JSON esistente, modifica righe, riesporta.</p>
-        <p><strong>Formato:</strong><br>
-        <code>{"n":"Nome","a":AAAA}</code><br>
-        Compatibile con Registro-presenze-atleti e Convocazioni-atleti.</p>
-        <p><strong>📱 Suggerimento:</strong><br>
-        Salva la pagina come bookmark per usarla offline.</p>
-    </div>
+  </div>
+
+  <div class="toolbar" id="crudToolbar">
+    <button class="btn-action btn-add" id="btnAddAtleta">➕ Aggiungi atleta</button>
+    <button class="btn-action btn-mod" id="btnModificaAtleta">✏️ Modifica atleta</button>
+    <button class="btn-action btn-rem" id="btnRimuoviAtleta">➖ Rimuovi atleta</button>
+    <button class="btn-action btn-save" id="btnSalvaAtleti">💾 Salva</button>
+    <button class="btn-action btn-load" id="btnLista">📋 Lista</button>
+    <button class="btn-action btn-rem" id="btnPulisciLista">🧹 Pulisci lista</button>
+    <button class="btn-action btn-clear2" id="btnResetSpunte">🔄 Reset</button>
+    <button class="btn-action btn-pdf" id="btnEsportaPdf">📄 Esporta PDF</button>
+    <button class="btn-action" id="btnStampa" style="background:#6a1b9a; color:white">🖨️ Stampa atleti</button>
+    <input accept=".json,application/json" id="caricaJsonFile" type="file" style="display:none;"/>
+  </div>
 </div>
 
-<!-- TOAST -->
-<div id="toast" class="toast"></div>
+<div id="backdrop" onclick="chiudiTuttiPannelli()"></div>
+
+<!-- Pannello AGGIUNGI -->
+<div class="crud-panel" id="pnlAdd">
+  <div style="font-weight:700; margin-bottom:12px; color:var(--accent);">➕ Aggiungi nuovo atleta</div>
+  <div class="row">
+    <div><label>Cognome</label><input id="addCognome" maxlength="40" placeholder="Cognome" type="text"/></div>
+    <div><label>Nome</label><input id="addNome" maxlength="40" placeholder="Nome" type="text"/></div>
+  </div>
+  <div class="row">
+    <div><label>Anno nascita</label><input id="addAnno" placeholder="2016" type="number"/></div>
+    <div><label>Gruppo</label><input id="addGroup" list="gruppiDatalist" placeholder="Aquilotti/Pulcini..." type="text"/></div>
+  </div>
+  <div class="row">
+    <div><label>Codice Fiscale</label><input id="addCf" maxlength="16" placeholder="-" type="text"/></div>
+    <div><label>Maglia</label><input id="addMaglia" maxlength="3" placeholder="-" type="text"/></div>
+  </div>
+  <div class="row" style="align-items:flex-end">
+    <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input id="addTess" type="checkbox"/> Tesserato</label>
+  </div>
+  <div class="row" style="align-items:flex-end">
+  </div>
+  <div class="row" style="align-items:flex-end">
+  </div>
+  <div style="margin-bottom: 10px;">
+    <label>Note</label><input id="addNote" maxlength="80" placeholder="Facoltativo" type="text"/>
+  </div>
+  <div class="btns">
+    <button class="btn-action btn-save" onclick="confermaAggiungi()">Aggiungi alla lista</button>
+    <button class="btn-action" onclick="chiudiTuttiPannelli()" style="background:#555">Annulla</button>
+  </div>
+</div>
+
+<!-- Pannello MODIFICA (dati caricati dalla riga selezionata) -->
+<div class="crud-panel" id="pnlModifica">
+  <div style="font-weight:700; margin-bottom:12px; color:var(--accent);">✏️ Modifica atleta</div>
+  <div class="row">
+    <div><label>Cognome</label><input id="modCognome" maxlength="40" type="text"/></div>
+    <div><label>Nome</label><input id="modNome" maxlength="40" type="text"/></div>
+  </div>
+  <div class="row">
+    <div><label>Anno nascita</label><input id="modAnno" placeholder="2016" type="number"/></div>
+    <div><label>Gruppo</label><input id="modGroup" list="gruppiModDatalist" placeholder="Gruppo" type="text"/></div>
+  </div>
+  <div class="row">
+    <div><label>Codice Fiscale</label><input id="modCf" maxlength="16" placeholder="-" type="text"/></div>
+    <div><label>Maglia</label><input id="modMaglia" maxlength="3" placeholder="-" type="text"/></div>
+  </div>
+  <div class="row">
+    <label style="display:flex;align-items:center;gap:6px;font-size:.8rem"><input id="modTess" type="checkbox"/> Tesserato</label>
+  </div>
+  <div class="row" style="align-items:flex-end">
+  </div>
+  <div class="row" style="align-items:flex-end">
+  </div>
+  <div style="margin-bottom: 10px;">
+    <label>Note</label>
+    <textarea id="modNote" maxlength="200" placeholder="Note aggiuntive sull'atleta..."></textarea>
+  </div>
+  <datalist id="gruppiModDatalist">
+    <option value="Aquilotti"></option><option value="Pulcini"></option><option value="Scoiattoli"></option><option value="Verifica"></option>
+  </datalist>
+  <div class="btns">
+    <button class="btn-action btn-save" onclick="confermaModifica()">Salva modifiche</button>
+    <button class="btn-action" onclick="chiudiTuttiPannelli()" style="background:#555">Annulla</button>
+  </div>
+</div>
+
+<!-- Pannello LISTA (carica / salva file JSON) -->
+<div class="crud-panel" id="pnlLista">
+  <div style="font-weight:700; margin-bottom:12px; color:var(--accent);">📋 Lista atleti</div>
+  <div class="btns" style="flex-direction:column;">
+    <button class="btn-action btn-load" id="btnCaricaJson" onclick="document.getElementById('caricaJsonFile').click()">📂 Carica lista da file</button>
+    <button class="btn-action btn-json" id="btnEsportaJson">📤 Salva lista su file</button>
+    <button class="btn-action" onclick="chiudiTuttiPannelli()" style="background:#555">Chiudi</button>
+  </div>
+</div>
+
+<!-- Pannello ESPORTA PDF -->
+<!-- Pannello STAMPA -->
+<div class="crud-panel" id="pnlStampa">
+  <div style="font-weight:700; margin-bottom:12px; color:var(--accent);">🖨️ Stampa atleti</div>
+  <div style="margin-bottom:14px">
+    <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:.85rem">
+      <input id="stampaSoloVisibili" type="checkbox" checked onchange="aggiornaAnteprimaStampa()" style="width:auto"/> Solo righe visibili (filtri e ordinamento)
+    </label>
+  </div>
+  <div style="margin-bottom:14px">
+    <label for="stampaFontSize" style="font-size:.8rem;color:var(--text2);display:block;margin-bottom:4px">Grandezza carattere (px)</label>
+    <select id="stampaFontSize" onchange="aggiornaAnteprimaStampa()">
+      <option value="10">10 px — molto piccolo</option>
+      <option value="12" selected>12 px — piccolo</option>
+      <option value="14">14 px — medio</option>
+      <option value="16">16 px — grande</option>
+      <option value="18">18 px — molto grande</option>
+      <option value="20">20 px — massimo</option>
+    </select>
+  </div>
+  <div class="counts" id="stampaCounts" style="margin-bottom:10px">0 atleti da stampare</div>
+  <div id="anteprimaStampaWrap" style="border:1px solid var(--border);border-radius:8px;overflow:auto;max-height:300px;margin-bottom:14px">
+    <table id="anteprimaStampa" style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr><th style="background:var(--card2);padding:4px 8px;text-align:left">#</th><th style="background:var(--card2);padding:4px 8px;text-align:left">Cognome</th><th style="background:var(--card2);padding:4px 8px;text-align:left">Nome</th><th style="background:var(--card2);padding:4px 8px;text-align:left">Anno</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="btns">
+    <button class="btn-action" id="btnStampaGenera" style="background:#6a1b9a; color:white">🖨️ Stampa ora</button>
+    <button class="btn-action" onclick="chiudiTuttiPannelli()" style="background:#555">Annulla</button>
+  </div>
+</div>
+
+<div class="crud-panel" id="pnlPdf">
+  <div style="font-weight:700; margin-bottom:12px; color:var(--accent);">📄 Esporta PDF</div>
+  <div class="row">
+    <div><label>Impaginazione</label>
+      <select id="pdfPagine"><option value="auto">Automatico (più pagine)</option><option value="uno">Tutto in 1 pagina</option></select></div>
+    <div><label>Orientamento</label>
+      <select id="pdfOrient"><option value="p">Verticale</option><option value="l">Orizzontale</option></select></div>
+  </div>
+  <div style="margin-bottom:10px">
+    <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:.85rem">
+      <input id="pdfSoloFiltrati" type="checkbox" checked style="width:auto"/> Solo righe visibili (filtri e ordinamento attuali)
+    </label>
+  </div>
+  <div class="btns">
+    <button class="btn-action btn-pdf" id="btnPdfGenera">Genera PDF</button>
+    <button class="btn-action" onclick="chiudiTuttiPannelli()" style="background:#555">Annulla</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<datalist id="gruppiDatalist">
+  <option value="Aquilotti"></option><option value="Pulcini"></option><option value="Scoiattoli"></option><option value="Verifica"></option>
+</datalist>
 
 <script>
-// ---- STATE ----
-let atleti = [];
+const $ = (id) => document.getElementById(id);
 
-// ---- NAVIGATION ----
-function show(id) {
-    ['homeScreen','editorArea','helpScreen'].forEach(s => {
-        document.getElementById(s).classList.toggle('hidden', s !== id);
-    });
-}
-function backHome() { show('homeScreen'); atleti = []; }
-function showHelp() { show('helpScreen'); }
+const atleti = [];   // i dati si caricano da JSON (📂 Carica JSON) o dal salvataggio del browser
 
-function startNew() {
-    atleti = [];
-    document.getElementById('editorTitle').textContent = '✨ Nuova lista';
-    renderTable();
-    show('editorArea');
-    document.getElementById('inputNome').focus();
-}
+let sortKey = 'anno';
+let sortDir = 1;
 
-function loadExisting() {
-    atleti = [];
-    document.getElementById('editorTitle').textContent = '📂 Modifica esistente';
-    renderTable();
-    show('editorArea');
-    // Auto-open file picker
-    document.getElementById('fileInput').click();
-}
-
-// ---- CRUD ----
-function addAtleta() {
-    const nome = document.getElementById('inputNome').value.trim();
-    const annoRaw = document.getElementById('inputAnno').value.trim();
-    if (!nome) { showToast('Inserisci nome e cognome', 'err'); return; }
-    const anno = annoRaw ? parseInt(annoRaw) : new Date().getFullYear();
-    if (isNaN(anno)) { showToast('Anno non valido', 'err'); return; }
-    atleti.push({ n: nome, a: anno });
-    document.getElementById('inputNome').value = '';
-    document.getElementById('inputAnno').value = '';
-    renderTable();
-    document.getElementById('inputNome').focus();
-    showToast('✅ ' + nome + ' aggiunto', 'ok');
-}
-
-function deleteAtleta(idx) {
-    const nome = atleti[idx].n;
-    atleti.splice(idx, 1);
-    renderTable();
-    showToast('🗑 ' + nome + ' rimosso', 'ok');
-}
-
-function editAtleta(idx, field, value) {
-    if (field === 'n') atleti[idx].n = value;
-    else if (field === 'a') atleti[idx].a = parseInt(value) || 0;
-}
-
-// ---- IMPORT ----
-function handleFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const data = JSON.parse(e.target.result);
-            if (!Array.isArray(data)) throw new Error('Non è un array');
-            data.forEach((item, i) => {
-                if (!item.n) throw new Error('Riga ' + (i+1) + ' senza campo "n"');
-                atleti.push({ n: item.n, a: item.a || new Date().getFullYear() });
-            });
-            renderTable();
-            showToast('✅ Importati ' + data.length + ' atleti', 'ok');
-        } catch(err) {
-            showToast('❌ Errore JSON: ' + err.message, 'err');
-        }
-    };
-    reader.readAsText(file);
-    event.target.value = '';
-}
-
-// ---- SORT ----
-function toggleSort() {
-    document.getElementById('sortBox').classList.toggle('hidden');
-}
-
-function sortList(mode) {
-    if (mode === 'nome') atleti.sort((a,b) => a.n.localeCompare(b.n));
-    else if (mode === 'nome-desc') atleti.sort((a,b) => b.n.localeCompare(a.n));
-    else if (mode === 'anno') atleti.sort((a,b) => a.a - b.a);
-    else if (mode === 'anno-desc') atleti.sort((a,b) => b.a - a.a);
-    document.getElementById('sortBox').classList.add('hidden');
-    renderTable();
-}
-
-// ---- RENDER TABLE ----
-function renderTable() {
-    const container = document.getElementById('tableContainer');
-    const count = document.getElementById('atletaCount');
-    const empty = document.getElementById('emptyState');
-    count.textContent = atleti.length;
-
-    if (atleti.length === 0) {
-        container.innerHTML = '';
-        empty.style.display = 'block';
-        return;
+// Anno sempre come stringa (o null): evita il mismatch string/number nel filtro
+function normAnno(v) { const t = String(v ?? '').trim(); return t && t !== 'null' ? t : null; }
+function normalizzaDati() {
+  atleti.forEach(a => {
+    if (!a.documenti) a.documenti = { ci: false, ts: false };
+    a.anno = normAnno(a.anno);
+    a.tess = !!a.tess;
+    // Migrate old pdf → tmao { generata, firmata, tesserato }
+    if (a.tmao && typeof a.tmao === 'object') {
+      if (a.tmao.generata === undefined) a.tmao.generata = false;
+      if (a.tmao.firmata === undefined) a.tmao.firmata = false;
+      if (a.tmao.tesserato === undefined) a.tmao.tesserato = false;
+    } else {
+      const pdfVal = !!a.pdf;
+      a.tmao = { generata: pdfVal, firmata: pdfVal, tesserato: pdfVal };
+      delete a.pdf;
     }
-    empty.style.display = 'none';
+    a.app = !!a.app;
+  });
+}
 
-    // Inline editable rows
-    let html = `<table>
-        <thead><tr>
-            <th>#</th>
-            <th>Nome e Cognome</th>
-            <th>Anno</th>
-            <th class="azioni-col"></th>
-        </tr></thead><tbody>`;
+normalizzaDati();
 
-    atleti.forEach((a, i) => {
-        html += `<tr>
-            <td style="color:#999;font-size:12px;">${i+1}</td>
-            <td>
-                <input type="text" value="${escHtml(a.n)}"
-                    onchange="editAtleta(${i},'n',this.value)"
-                    style="width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
-            </td>
-            <td>
-                <input type="text" value="${a.a}"
-                    onchange="editAtleta(${i},'a',this.value)"
-                    inputmode="numeric"
-                    style="width:70px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
-            </td>
-            <td class="azioni-col">
-                <button class="delete-btn" onclick="deleteAtleta(${i})">✕</button>
-            </td>
-        </tr>`;
+function sortData(data) {
+  return [...data].sort((a, b) => {
+    let av, bv;
+    switch(sortKey) {
+      case 'cognome':
+        av = (a.cognome || '').toLowerCase(); bv = (b.cognome || '').toLowerCase();
+        return av.localeCompare(bv) * sortDir;
+      case 'nome':
+        av = (a.nome || '').toLowerCase(); bv = (b.nome || '').toLowerCase();
+        return av.localeCompare(bv) * sortDir;
+      case 'anno':
+        if (!a.anno && !b.anno) return 0;
+        if (!a.anno) return 1;
+        if (!b.anno) return -1;
+        return (a.anno - b.anno) * sortDir;
+      case 'maglia':
+        av = a.maglia === '-' ? 9999 : parseInt(a.maglia, 10);
+        bv = b.maglia === '-' ? 9999 : parseInt(b.maglia, 10);
+        return (av - bv) * sortDir;
+      default:
+        av = (a[sortKey] || '').toLowerCase(); bv = (b[sortKey] || '').toLowerCase();
+        return av.localeCompare(bv) * sortDir;
+    }
+  });
+}
+
+function sortTable(key) {
+  if (sortKey === key) sortDir = -sortDir;
+  else { sortKey = key; sortDir = 1; }
+  updateSortIcons();
+  filterTable();
+}
+
+function updateSortIcons() {
+  document.querySelectorAll('th.sortable .sort-icon').forEach(el => el.classList.remove('asc', 'desc'));
+  const active = document.querySelector('th.sortable[data-key="' + sortKey + '"] .sort-icon');
+  if (active) active.classList.add(sortDir === 1 ? 'asc' : 'desc');
+}
+
+function makeCell(text, className) {
+  const td = document.createElement('td');
+  if (className) td.className = className;
+  td.textContent = text;
+  return td;
+}
+
+function makeDocCheckbox(a, field, className) {
+  const td = document.createElement('td');
+  if (className) td.className = className;
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  if (field === 'tess') {
+    cb.checked = !!a.tess;
+    cb.onchange = () => { a.tess = cb.checked; salvaLocale(); aggiornaTabella(); };
+  } else {
+    cb.checked = !!(a.documenti && a.documenti[field]);
+    cb.onchange = () => { if (!a.documenti) a.documenti = {ci:false,ts:false}; a.documenti[field] = cb.checked; aggiornaTabella(); };
+  }
+  td.append(cb);
+  return td;
+}
+
+function toggleCi() {
+  const check = $('ciHeader').checked;
+  atleti.filter(visibleFilter).forEach(a => { if (!a.documenti) a.documenti = {ci:false,ts:false}; a.documenti.ci = check; });
+  salvaLocale(); aggiornaTabella();
+}
+
+function toggleTs() {
+  const check = $('tsHeader').checked;
+  atleti.filter(visibleFilter).forEach(a => { if (!a.documenti) a.documenti = {ci:false,ts:false}; a.documenti.ts = check; });
+  salvaLocale(); aggiornaTabella();
+}
+
+function toggleTess() {
+  const check = $('tessHeader').checked;
+  atleti.filter(visibleFilter).forEach(a => { a.tess = check; });
+  salvaLocale(); aggiornaTabella();
+}
+
+let selezionato = null;   // atleta (riferimento) selezionato con un click sulla riga
+
+function aggiornaBottoniSelezione() {
+  if (selezionato && !atleti.includes(selezionato)) selezionato = null;
+  $('btnModificaAtleta').disabled = !selezionato;
+  $('btnRimuoviAtleta').disabled = !selezionato;
+}
+
+function renderRows(filtered) {
+  const tbody = $('tableBody');
+  tbody.replaceChildren();
+  if (filtered.length === 0) {
+    const tr = document.createElement('tr');
+    const td = makeCell(atleti.length ? 'Nessun atleta trovato con i filtri attivi.' : 'Nessun atleta in lista.', 'empty');
+    td.setAttribute('colspan', '11');
+    tr.append(td); tbody.append(tr);
+    return;
+  }
+  filtered.forEach((a, i) => {
+    const tr = document.createElement('tr');
+    if (a === selezionato) tr.classList.add('selezionata');
+    tr.onclick = (e) => {
+      if (e.target.closest('input, label, button')) return;
+      selezionato = (selezionato === a) ? null : a;
+      filterTable();
+    };
+    const note = a.note || ((a.cf === '-' && a.maglia === '-' && !a.anno) ? 'CF non disponibile' : '');
+    tr.append(
+      makeCell(i+1, 'maglia'),
+      makeCell(a.gruppo, 'group-' + a.gruppo.toLowerCase()),
+      makeCell(a.cognome, 'cognome-cell'),
+      makeCell(a.nome, 'nome-cell'),
+      makeCell(a.anno || '-', 'anno-cell'),
+      makeCell(a.cf || '-'),
+      makeCell(a.maglia, 'maglia'),
+      makeCell(note),
+      makeDocCheckbox(a, 'ci', 'doc-cell'),
+      makeDocCheckbox(a, 'ts', 'doc-cell'),
+      makeDocCheckbox(a, 'tess', 'doc-cell')
+    );
+    tbody.append(tr);
+  });
+}
+
+// ---- Filtri per colonna (una cella filtro sotto ogni intestazione) ----
+const FLT_KEY = 'atletiFiltriColonna';
+const FLT_VUOTI = { gruppo: '', cognome: '', nome: '', anno: '', cf: '', maglia: '', note: '', ci: '', ts: '', tess: '' };
+const FLT_IDS = { gruppo: 'fGruppo', cognome: 'fCognome', nome: 'fNome', anno: 'fAnno', cf: 'fCf', maglia: 'fMaglia', note: 'fNote', ci: 'fCi', ts: 'fTs', tess: 'fTess' };
+let flt = Object.assign({}, FLT_VUOTI);
+
+function visibleFilter(a) {
+  const has = (v, q) => !q || String(v ?? '').toLowerCase().includes(q.toLowerCase().trim());
+  const note = a.note || ((a.cf === '-' && a.maglia === '-' && !a.anno) ? 'CF non disponibile' : '');
+  if (flt.gruppo && a.gruppo !== flt.gruppo) return false;
+  if (flt.anno && a.anno !== flt.anno) return false;
+  if (!has(a.cognome, flt.cognome) || !has(a.nome, flt.nome) || !has(a.cf, flt.cf) || !has(a.maglia, flt.maglia) || !has(note, flt.note)) return false;
+  const bool = { ci: !!(a.documenti && a.documenti.ci), ts: !!(a.documenti && a.documenti.ts), tess: !!a.tess };
+  for (const k of ['ci', 'ts', 'tess']) {
+    if (flt[k] === 'si' && !bool[k]) return false;
+    if (flt[k] === 'no' && bool[k]) return false;
+  }
+  return true;
+}
+
+function setFiltro(k, v) { flt[k] = v; saveFilters(); filterTable(); }
+
+function popolaFiltri() {   // opzioni di Gruppo/Anno dai dati + valori dei controlli dallo stato
+  const fill = (k, values) => {
+    const sel = $(FLT_IDS[k]);
+    sel.replaceChildren(new Option('Tutti', ''), ...values.map(v => new Option(v, v)));
+    if (![...sel.options].some(o => o.value === flt[k])) flt[k] = '';   // valore non più presente nei dati
+    sel.value = flt[k];
+  };
+  fill('gruppo', [...new Set(atleti.map(a => a.gruppo).filter(Boolean))].sort());
+  fill('anno', [...new Set(atleti.map(a => a.anno).filter(Boolean))].sort((a, b) => a - b));
+  ['cognome', 'nome', 'cf', 'maglia', 'note', 'ci', 'ts', 'tess'].forEach(k => { $(FLT_IDS[k]).value = flt[k]; });
+}
+
+function filterTable() {
+  const filtered = atleti.filter(visibleFilter);
+  renderRows(sortData(filtered));
+  aggiornaBottoniSelezione();
+  $('countInfo').textContent = filtered.length + ' di ' + atleti.length + ' atleti mostrati';
+}
+
+function clearFilters() {
+  flt = Object.assign({}, FLT_VUOTI);
+  popolaFiltri(); saveFilters(); filterTable();
+}
+
+function saveFilters() { try { localStorage.setItem(FLT_KEY, JSON.stringify(flt)); } catch (e) {} }
+function loadFilters() {
+  try {
+    const sv = JSON.parse(localStorage.getItem(FLT_KEY));
+    if (sv && typeof sv === 'object') Object.keys(FLT_VUOTI).forEach(k => { if (typeof sv[k] === 'string') flt[k] = sv[k]; });
+  } catch (e) {}
+}
+
+// ---- Gestione Pannelli CRUD ----
+function mostraPannello(id) {
+  chiudiTuttiPannelli();
+  $(id).classList.add('aperto');
+  $('backdrop').classList.add('aperto');
+}
+
+function chiudiTuttiPannelli() {
+  ['pnlAdd', 'pnlModifica', 'pnlLista', 'pnlPdf', 'pnlStampa'].forEach(p => $(p).classList.remove('aperto'));
+  $('backdrop').classList.remove('aperto');
+}
+
+$('btnAddAtleta').onclick = () => mostraPannello('pnlAdd');
+$('btnLista').onclick = () => mostraPannello('pnlLista');
+
+// Pulisci lista: svuota completamente l'elenco atleti
+$('btnPulisciLista').onclick = () => {
+  if (atleti.length === 0) { toast('La lista è già vuota'); return; }
+  if (!confirm(`Eliminare TUTTI i ${atleti.length} atleti e svuotare la lista?\n(Prima puoi salvarla da 📋 Lista)`)) return;
+  atleti.length = 0; selezionato = null;
+  salvaLocale(); aggiornaTabella();
+  toast('Lista svuotata');
+};
+
+// Reset: toglie tutte le spunte (CI, TS) e riparte da una lista pulita
+$('btnResetSpunte').onclick = () => {
+  if (atleti.length === 0) { toast('Nessun atleta'); return; }
+  if (!confirm('Togliere tutte le spunte (CI, TS) a tutti gli atleti?')) return;
+  atleti.forEach(a => { a.documenti = { ci: false, ts: false }; });
+  ['ciHeader', 'tsHeader', 'tessHeader'].forEach(id => { if ($(id)) $(id).checked = false; });
+  selezionato = null;
+  salvaLocale(); aggiornaTabella();
+  toast('Spunte azzerate');
+};
+$('btnModificaAtleta').onclick = () => {
+  if (!selezionato) return;
+  caricaDatiModifica(selezionato);
+  mostraPannello('pnlModifica');
+};
+$('btnRimuoviAtleta').onclick = () => { if (selezionato) confermaRimuovi(); };
+
+function caricaDatiModifica(a) {
+  $('modCognome').value = a.cognome || '';
+  $('modNome').value = a.nome || '';
+  $('modAnno').value = a.anno || '';
+  $('modCf').value = a.cf || '-';
+  $('modMaglia').value = a.maglia || '-';
+  $('modTess').checked = !!a.tess;
+  $('modGroup').value = a.gruppo || '';
+  $('modNote').value = a.note || '';
+}
+
+function confermaAggiungi() {
+  const cognome = $('addCognome').value.trim().toUpperCase();
+  const nome = $('addNome').value.trim().toUpperCase();
+  const anno = normAnno($('addAnno').value);
+  const cf = $('addCf').value.trim().toUpperCase() || '-';
+  const maglia = $('addMaglia').value.trim() || '-';
+  const tess = $('addTess').checked;
+  const gruppo = $('addGroup').value.trim() || 'Verifica';
+  const note = $('addNote').value.trim();
+
+  if (!cognome || !nome) { alert('Inserisci sia il cognome che il nome.'); return; }
+
+  atleti.push({ gruppo, cognome, nome, anno, cf, maglia, tess, note: note || undefined, documenti: {ci:false, ts:false} });
+  salvaLocale(); aggiornaTabella(); chiudiTuttiPannelli();
+  $('addCognome').value = ''; $('addNome').value = ''; $('addAnno').value = ''; $('addCf').value = '-'; $('addMaglia').value = '-'; $('addTess').checked = false; $('addGroup').value = ''; $('addNote').value = '';
+  toast(`Atleta ${cognome} ${nome} aggiunto`);
+}
+
+function confermaModifica() {
+  const a = selezionato;
+  if (!a) { alert('Seleziona un atleta.'); return; }
+
+  const cognome = $('modCognome').value.trim().toUpperCase();
+  const nome = $('modNome').value.trim().toUpperCase();
+  if (!cognome || !nome) { alert('Cognome e Nome sono obbligatori.'); return; }
+
+  a.cognome = cognome;
+  a.nome = nome;
+  a.anno = normAnno($('modAnno').value);
+  a.cf = $('modCf').value.trim().toUpperCase() || '-';
+  a.maglia = $('modMaglia').value.trim() || '-';
+  a.gruppo = $('modGroup').value.trim() || a.gruppo;
+  a.tess = $('modTess').checked;
+
+  const noteVal = $('modNote').value.trim();
+  if (noteVal) a.note = noteVal; else delete a.note;
+
+  salvaLocale(); aggiornaTabella(); chiudiTuttiPannelli();
+  toast(`Modifiche salvate: ${cognome} ${nome}`);
+}
+
+function confermaRimuovi() {
+  const a = selezionato;
+  if (!a) return;
+  if (!confirm(`Rimuovere ${a.cognome} ${a.nome} dalla lista?`)) return;
+
+  atleti.splice(atleti.indexOf(a), 1);
+  selezionato = null;
+  salvaLocale(); aggiornaTabella();
+  toast('Atleta rimosso');
+}
+
+// ---- Persistenza & Statistiche ----
+const STORE_KEY = 'atleti_valdipari_2026';
+function salvaLocale() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(atleti)); } catch(e) { console.error(e); }
+}
+function caricaLocale() {
+  try {
+    const data = localStorage.getItem(STORE_KEY);
+    if (data) {
+      const parsed = JSON.parse(data);
+      if (Array.isArray(parsed) && parsed.length) {
+        atleti.length = 0;
+        parsed.forEach(a => atleti.push(a));
+      }
+    }
+  } catch(e) {}
+}
+
+$('btnSalvaAtleti').onclick = () => { salvaLocale(); toast('Dati salvati nel browser'); };
+
+// ---- Toast ----
+let toastT;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+// ---- Salvataggio file ----
+// Nella pagina pubblicata usa la capability "downloads"; aperto come file HTML normale usa
+// "Salva con nome" (Chrome/Edge) oppure il download classico (Firefox/Safari/iOS).
+async function salvaFile(nome, descr, mime, ext, creaBlob) {
+  let dl = null;
+  try { if (typeof claude !== 'undefined') dl = await claude.use('downloads'); } catch (e) { dl = null; }
+  if (dl) {
+    const blob = await creaBlob();
+    try { await dl.save({ filename: nome, data: blob }); return true; }
+    catch (e) {
+      if (e && e.code === 'declined') return false;
+      throw new Error((e && e.message) || 'salvataggio non riuscito');
+    }
+  }
+  let handle = null;
+  if (window.showSaveFilePicker) {
+    try {
+      handle = await window.showSaveFilePicker({ suggestedName: nome, types: [{ description: descr, accept: { [mime]: [ext] } }] });
+    } catch (e) {
+      if (e.name === 'AbortError') return false;
+      handle = null;
+    }
+  }
+  const blob = await creaBlob();
+  if (handle) {
+    const w = await handle.createWritable();
+    await w.write(blob); await w.close();
+    return true;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return true;
+}
+
+$('btnEsportaJson').onclick = async () => {
+  try {
+    const ok = await salvaFile('atleti_valdipari.json', 'File JSON', 'application/json', '.json',
+      async () => new Blob([JSON.stringify(atleti, null, 2)], { type: 'application/json' }));
+    if (ok) { chiudiTuttiPannelli(); toast('Lista salvata su file'); }
+  } catch (err) { alert('Errore esportazione: ' + err.message); }
+};
+
+$('caricaJsonFile').onchange = (e) => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!Array.isArray(parsed) || !parsed.every(a => a && typeof a === 'object')) throw new Error('Formato non valido');
+      atleti.length = 0; parsed.forEach(a => atleti.push(a));
+      normalizzaDati(); salvaLocale(); aggiornaTabella();
+      chiudiTuttiPannelli(); toast(`Caricati ${atleti.length} atleti`);
+    } catch (err) { alert('Errore caricamento file: ' + err.message); }
+  };
+  r.readAsText(file);
+};
+
+// ---- Esporta PDF (jsPDF + autoTable, testo vero, non screenshot) ----
+$('btnEsportaPdf').onclick = () => mostraPannello('pnlPdf');
+
+function caricaScript(url) {
+  return new Promise((ok, ko) => {
+    const sc = document.createElement('script'); sc.src = url; sc.onload = ok;
+    sc.onerror = () => ko(new Error('Impossibile caricare la libreria PDF (serve connessione internet)'));
+    document.head.appendChild(sc);
+  });
+}
+async function caricaLibPdf() {
+  if (!window.jspdf) await caricaScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  if (!window.jspdf.jsPDF.API.autoTable) await caricaScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+}
+
+async function creaPdf(opz) {
+  await caricaLibPdf();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: opz.orient, unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  const rows = sortData(opz.solo ? atleti.filter(visibleFilter) : atleti);
+  const body = rows.map((a, i) => [i + 1, a.gruppo, a.cognome, a.nome, a.anno || '-',
+    a.cf || '-', a.maglia || '-', a.note || '', a.documenti && a.documenti.ci ? 'x' : '', a.documenti && a.documenti.ts ? 'x' : '', a.tess ? 'x' : '']);
+
+  const top = 20, bottom = 10, side = 10;
+  let fs = 8.5, pad = 1.2, overflow = 'linebreak';
+  if (opz.uno) {
+    // Tutto in 1 pagina: calcolo il corpo del font in base al numero di righe
+    pad = 0.4; overflow = 'ellipsize';
+    const rowH = (H - top - bottom) / (body.length + 1);
+    fs = Math.max(3.5, Math.min(10, (rowH - 2 * pad) / (0.3528 * 1.15) * 0.95));
+  }
+  doc.setFontSize(13); doc.text('Elenco Atleti — Valdipari Pallacanestro 2026-2027', side, 10);
+  doc.setFontSize(8);  doc.text(`${rows.length} atleti · ${new Date().toLocaleDateString('it-IT')}`, side, 15);
+
+  const c = { halign: 'center' };
+  doc.autoTable({
+    head: [['#', 'Gruppo', 'Cognome', 'Nome', 'Anno', 'Codice Fiscale', 'Maglia', 'Note', 'CI', 'TS', 'Tess.']],
+    body, startY: top, margin: { top, bottom, left: side, right: side },
+    styles: { fontSize: fs, cellPadding: pad, overflow },
+    headStyles: { fillColor: [0, 150, 136] },
+    alternateRowStyles: { fillColor: [232, 245, 233] },
+    columnStyles: { 0: { cellWidth: 8, ...c },
+                    5: { cellWidth: 12, ...c }, 6: { cellWidth: 11, ...c }, 9: { cellWidth: 8, ...c }, 10: { cellWidth: 9, ...c } }
+  });
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) {
+    doc.setPage(p); doc.setFontSize(7);
+    doc.text(`Pagina ${p} di ${n}`, W - side, H - 4, { align: 'right' });
+  }
+  return doc.output('blob');
+}
+
+$('btnPdfGenera').onclick = async () => {
+  const opz = { uno: $('pdfPagine').value === 'uno', orient: $('pdfOrient').value, solo: $('pdfSoloFiltrati').checked };
+  if (!(opz.solo ? atleti.filter(visibleFilter) : atleti).length) { alert('Nessun atleta da esportare.'); return; }
+  chiudiTuttiPannelli();
+  try {
+    const ok = await salvaFile('elenco_atleti_valdipari.pdf', 'Documento PDF', 'application/pdf', '.pdf', () => creaPdf(opz));
+    if (ok) toast('PDF esportato');
+  } catch (err) { alert('Errore PDF: ' + err.message); }
+};
+
+// ---- Colonne ridimensionabili (mouse + touch, larghezze salvate) ----
+const COL_KEY = 'atleti_valdipari_colonne';
+const COL_DEFAULT = [44, 105, 150, 130, 64, 175, 70, 190, 50, 50, 55];
+const COL_MIN = 40;
+let colW = COL_DEFAULT.slice();
+
+function applicaColonne() {
+  [...$('colgroup').children].forEach((c, i) => { c.style.width = colW[i] + 'px'; });
+  $('atletiTable').style.width = colW.reduce((t, w) => t + w, 0) + 'px';
+}
+function salvaColonne() { try { localStorage.setItem(COL_KEY, JSON.stringify(colW)); } catch (e) {} }
+function resetColonne() { colW = COL_DEFAULT.slice(); applicaColonne(); salvaColonne(); }
+function initColonne() {
+  try {
+    const sv = JSON.parse(localStorage.getItem(COL_KEY));
+    if (Array.isArray(sv) && sv.length === COL_DEFAULT.length) colW = sv.map(Number);
+  } catch (e) {}
+  const cg = $('colgroup');
+  colW.forEach(() => cg.append(document.createElement('col')));
+  document.querySelectorAll('#atletiTable thead th').forEach((th, i) => {
+    const h = document.createElement('div'); h.className = 'resizer';
+    h.addEventListener('click', e => e.stopPropagation());   // non far partire l'ordinamento
+    h.addEventListener('dblclick', e => { e.stopPropagation(); colW[i] = COL_DEFAULT[i]; applicaColonne(); salvaColonne(); });
+    h.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      const x0 = e.clientX, w0 = colW[i];
+      h.setPointerCapture(e.pointerId);
+      const move = ev => { colW[i] = Math.max(COL_MIN, Math.round(w0 + ev.clientX - x0)); applicaColonne(); };
+      const up = () => {
+        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+        salvaColonne();
+      };
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
     });
-
-    html += `</tbody></table>`;
-    container.innerHTML = html;
+    th.append(h);
+  });
+  applicaColonne();
 }
 
-// ---- EXPORT ----
-function exportJson() {
-    if (atleti.length === 0) { showToast('❌ Lista vuota', 'err'); return; }
-    // Strip any extra fields, keep only n and a
-    const clean = atleti.map(a => ({ n: a.n, a: a.a }));
-    const json = JSON.stringify(clean, null, 2);
-    downloadFile(json, 'atleti.json', 'application/json');
-    showToast('✅ atleti.json scaricato (' + clean.length + ' atleti)', 'ok');
+function aggiornaTabella() {
+  updateStats();
+  popolaFiltri();
+  filterTable();
 }
 
-function downloadFile(content, filename, mime) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+function updateStats() {
+  const counts = { Aquilotti: 0, Scoiattoli: 0, Pulcini: 0, Verifica: 0 };
+  atleti.forEach(a => { if (counts[a.gruppo] !== undefined) counts[a.gruppo]++; else counts[a.gruppo] = (counts[a.gruppo]||0)+1; });
+
+  if ($('totaleNum')) $('totaleNum').textContent = atleti.length;
+  if ($('aquilottiNum')) $('aquilottiNum').textContent = counts['Aquilotti'] || 0;
+  if ($('scoiattoliNum')) $('scoiattoliNum').textContent = counts['Scoiattoli'] || 0;
+  if ($('pulciniNum')) $('pulciniNum').textContent = counts['Pulcini'] || 0;
+  if ($('verificaNum')) $('verificaNum').textContent = counts['Verifica'] || 0;
+
+  const tot = atleti.length;
+  const dataStats = {
+    cognome: atleti.filter(a => a.cognome && a.cognome !== '-').length,
+    anno: atleti.filter(a => a.anno).length,
+    cf: atleti.filter(a => a.cf && a.cf !== '-').length,
+    maglia: atleti.filter(a => a.maglia && a.maglia !== '-').length,
+    doc: atleti.filter(a => a.documenti && (a.documenti.ci || a.documenti.ts)).length,
+    tess: atleti.filter(a => a.tess).length
+  };
+
+  if ($('cognomeOk')) $('cognomeOk').textContent = dataStats.cognome;
+  if ($('cognomeMissing')) $('cognomeMissing').textContent = tot - dataStats.cognome;
+  if ($('annoOk')) $('annoOk').textContent = dataStats.anno;
+  if ($('annoMissing')) $('annoMissing').textContent = tot - dataStats.anno;
+  if ($('cfOk')) $('cfOk').textContent = dataStats.cf;
+  if ($('cfMissing')) $('cfMissing').textContent = tot - dataStats.cf;
+  if ($('magliaOk')) $('magliaOk').textContent = dataStats.maglia;
+  if ($('magliaMissing')) $('magliaMissing').textContent = tot - dataStats.maglia;
+  if ($('docOk')) $('docOk').textContent = dataStats.doc;
+  if ($('docMissing')) $('docMissing').textContent = tot - dataStats.doc;
+  if ($('tessOk')) $('tessOk').textContent = dataStats.tess;
+  if ($('tessMissing')) $('tessMissing').textContent = tot - dataStats.tess;
+
+  const ciCount = atleti.filter(a => a.documenti && a.documenti.ci).length;
+  const tsCount = atleti.filter(a => a.documenti && a.documenti.ts).length;
+  const tessCount = atleti.filter(a => a.tess).length;
+  if ($('ciCount')) $('ciCount').textContent = `${ciCount} di ${tot} atleti hanno 📄 CI`;
+  if ($('tsCount')) $('tsCount').textContent = `${tsCount} di ${tot} atleti hanno 🩺 TS`;
+  if ($('tessCount')) $('tessCount').textContent = `${tessCount} di ${tot} atleti tesserati`;
+
+
 }
 
-// ---- TOAST ----
-function showToast(msg, type) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.style.background = type === 'err' ? '#d32f2f' : '#333';
-    el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 2000);
+caricaLocale();
+normalizzaDati();
+initColonne();
+updateSortIcons();
+loadFilters();
+aggiornaTabella();
+
+// ---- Stampa atleti (solo Cognome, Nome, Anno) ----
+$('btnStampa').onclick = () => { aggiornaAnteprimaStampa(); mostraPannello('pnlStampa'); };
+
+function stampaRows() {
+  const solo = $('stampaSoloVisibili').checked;
+  return sortData(solo ? atleti.filter(visibleFilter) : atleti);
 }
 
-// ---- HELPERS ----
-function escHtml(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function aggiornaAnteprimaStampa() {
+  const rows = stampaRows();
+  const fs = parseInt($('stampaFontSize').value, 10);
+  const tb = $('anteprimaStampa').querySelector('tbody');
+  tb.replaceChildren();
+  rows.slice(0, 8).forEach((a, i) => {
+    const tr = document.createElement('tr');
+    tr.append(makeCell(i + 1), makeCell(a.cognome || '-'), makeCell(a.nome || '-'), makeCell(a.anno || '-'));
+    tb.append(tr);
+  });
+  $('anteprimaStampa').style.fontSize = fs + 'px';
+  $('stampaCounts').textContent = `${rows.length} ${rows.length === 1 ? 'atleta' : 'atleti'} da stampare${rows.length > 8 ? ' (anteprima mostra i primi 8)' : ''}`;
 }
+
+function generaStampa() {
+  const solo = $('stampaSoloVisibili').checked;
+  const fs = parseInt($('stampaFontSize').value, 10);
+  const rows = sortData(solo ? atleti.filter(visibleFilter) : atleti);
+  if (!rows.length) { alert('Nessun atleta da stampare.'); return; }
+  const html = `<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family:'Segoe UI', Tahoma, sans-serif; margin:0; color:#000; }
+  h1 { font-size:${fs+8}px; text-align:center; margin:0; }
+  h2 { font-size:${fs+2}px; text-align:center; color:#333; margin:2mm 0 0; font-weight:400; }
+  .sub { font-size:${fs-2}px; color:#555; text-align:center; margin:4mm 0 6mm; }
+  table { width:100%; border-collapse:collapse; font-size:${fs}px; }
+  th, td { border:0.4pt solid #666; padding:3px 6px; }
+  th { background:#e8f5e9; font-weight:700; }
+  td:nth-child(1), th:nth-child(1) { width:18px; text-align:center; }
+  td:nth-child(2), th:nth-child(2) { width:80px; }
+  td:nth-child(3), th:nth-child(3) { width:80px; }
+  td:nth-child(4), th:nth-child(4) { width:54px; text-align:center; }
+  @media screen { .noscreen { display:none; } }
+  tr { page-break-inside:avoid; }
+</style>
+</head><body>
+<h1>Elenco Atleti</h1>
+<h2>Valdipari Pallacanestro — Stagione 2026-2027</h2>
+<div class="sub">${rows.length} ${rows.length===1?'atleta':'atleti'} · ${new Date().toLocaleDateString('it-IT')}</div>
+<table>
+<thead><tr><th class="noscreen">#</th><th>Cognome</th><th>Nome</th><th>Anno</th></tr></thead>
+<tbody>
+${rows.map((a,i)=>`<tr><td class="noscreen">${i+1}</td><td>${a.cognome||'-'}</td><td>${a.nome||'-'}</td><td>${a.anno||'-'}</td></tr>`).join('')}
+</tbody></table>
+</body></html>`;
+  const iframe = document.createElement('iframe');
+  iframe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;border:none;opacity:0;pointer-events:none;';
+  document.body.appendChild(iframe);
+  const doc = (iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document));
+  let stampato = false;
+  const stampaIframe = () => {
+    if (stampato) return; stampato = true;
+    const w = iframe.contentWindow;
+    if (w) { w.focus(); w.print(); }
+    if (iframe.parentNode) document.body.removeChild(iframe);
+    chiudiTuttiPannelli();
+  };
+  iframe.onload = stampaIframe;
+  if (doc) { doc.open(); doc.write(html); doc.close(); }
+  setTimeout(stampaIframe, 600);
+}
+
+$('btnStampaGenera').onclick = generaStampa;
+
 </script>
 </body>
 </html>
